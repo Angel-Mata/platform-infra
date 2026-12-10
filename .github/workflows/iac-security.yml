@@ -39,11 +39,11 @@ jobs:
           terraform validate
 
       - name: Run Trivy IaC Misconfiguration Scan (${{ matrix.env }})
-        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # 0.29.0
-        with:
-          scan-type: "config"
-          scan-ref: "envs/${{ matrix.env }}"
-          format: "table"
-          exit-code: "1"
-          severity: "HIGH,CRITICAL"
-          
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/workspace" \
+            ghcr.io/aquasecurity/trivy:0.58.2 \
+            config \
+            --exit-code 1 \
+            --severity HIGH,CRITICAL \
+            /workspace/envs/${{ matrix.env }}
