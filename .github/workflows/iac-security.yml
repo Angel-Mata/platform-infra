@@ -1,0 +1,49 @@
+name: "Security: Terraform Validation & Trivy Scan"
+
+on:
+  push:
+    branches: ["develop", "main"]
+  pull_request:
+    branches: ["develop", "main"]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  iac-security:
+    name: "Validate & Scan (${{ matrix.env }})"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Add "staging" or "prod" here as you create their folders under envs/
+        env: ["dev"]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: "1.10.3"
+
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Init & Validate (${{ matrix.env }})
+        working-directory: envs/${{ matrix.env }}
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+      - name: Run Trivy IaC Misconfiguration Scan (${{ matrix.env }})
+        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # 0.29.0
+        with:
+          scan-type: "config"
+          scan-ref: "envs/${{ matrix.env }}"
+          format: "table"
+          exit-code: "1"
+          severity: "HIGH,CRITICAL"
+          

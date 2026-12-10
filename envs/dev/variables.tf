@@ -21,3 +21,10 @@ variable "github_owner" {
   type        = string
   default     = "Angel-Mata"
 }
+
+variable "allowed_eks_cidrs" {
+  description = "List of CIDR blocks allowed to access the EKS public API endpoint"
+  type        = list(string)
+  default     = ["YOUR_PUBLIC_IP/32"] # Replace with your IP/VPN CIDR
+}
+
