@@ -17,10 +17,3 @@ output "karpenter_node_role_name" {
   description = "IAM role name for EC2 nodes provisioned by Karpenter"
   value       = module.karpenter.node_iam_role_name
 }
-
-variable "github_owner" {
-  description = "GitHub username or organization name"
-  type        = string
-  default     = "Angel-Mata"
-}
-

@@ -1,26 +1,13 @@
-resource "helm_release" "argocd" {
-  name             = "argocd"
-  repository       = "https://argoproj.github.io/argo-helm"
-  chart            = "argo-cd"
-  version          = "7.7.10"
-  namespace        = "argocd"
-  create_namespace = true
+locals {
+  services = jsondecode(file("${path.module}/services.json"))
+}
 
-  values = [
-    yamlencode({
-      global = {
-        tolerations = [{
-          key      = "CriticalAddonsOnly"
-          operator = "Equal"
-          value    = "true"
-          effect   = "NoSchedule"
-        }]
-      }
-      server = {
-        service = { type = "ClusterIP" }
-      }
-    })
-  ]
+# Provision ECR repository and EKS Pod Identity per service registered in services.json
+module "api_resources" {
+  for_each = local.services
+  source   = "../../modules/api-base"
 
-  depends_on = [module.eks]
+  cluster_name = module.eks.cluster_name
+  service_name = each.key
+  namespace    = each.value.namespace
 }
