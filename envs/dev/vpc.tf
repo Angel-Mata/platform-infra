@@ -18,10 +18,10 @@ module "vpc" {
   }
 
   # Network audit logging (CIS AWS Benchmark)
-  enable_flow_log                      = true
-  create_flow_log_cloudwatch_log_group = true
-  create_flow_log_cloudwatch_iam_role  = true
-  flow_log_max_aggregation_interval    = 60
+  enable_flow_log                                 = true
+  create_flow_log_cloudwatch_log_group            = true
+  create_flow_log_cloudwatch_iam_role             = true
+  flow_log_max_aggregation_interval               = 60
   flow_log_cloudwatch_log_group_retention_in_days = 14
 
   private_subnet_tags = {
