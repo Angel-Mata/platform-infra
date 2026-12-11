@@ -6,9 +6,15 @@ resource "helm_release" "argocd" {
   namespace        = "argocd"
   create_namespace = true
 
+  # Rollback automatically if the release fails
+  atomic          = true
+  cleanup_on_fail = true
+  timeout         = 600
+
   values = [
     yamlencode({
       global = {
+        # Schedule Argo CD components on the hardened system node group
         tolerations = [{
           key      = "CriticalAddonsOnly"
           operator = "Equal"
@@ -16,8 +22,17 @@ resource "helm_release" "argocd" {
           effect   = "NoSchedule"
         }]
       }
+      configs = {
+        params = {
+          # Enforce TLS at the Argo CD server level
+          "server.insecure" = false
+        }
+      }
       server = {
-        service = { type = "ClusterIP" }
+        service = {
+          # Keep internal; expose via port-forward in dev or HTTPS ALB Ingress later
+          type = "ClusterIP"
+        }
       }
     })
   ]
